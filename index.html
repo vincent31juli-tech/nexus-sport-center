@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lapangan Kita | Reservasi Lapangan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="brand-mark"></span>Nexus Sport Center<b></b>
+      </div>
+      <div class="top-right">
+        <nav class="tabs">
+          <button data-tab="jadwal" class="on">Jadwal</button>
+          <button data-tab="booking" class="admin-only" hidden>Booking</button>
+          <button data-tab="lapangan" class="admin-only" hidden>
+            Lapangan
+          </button>
+        </nav>
+        <button id="btn-auth" class="auth">Masuk Admin</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Tab Jadwal (publik) -->
+      <section id="tab-jadwal" class="tab">
+        <div class="bar">
+          <div class="datepick">
+            <button id="prev" aria-label="Hari sebelumnya">&lsaquo;</button>
+            <input type="date" id="tanggal" />
+            <button id="next" aria-label="Hari berikutnya">&rsaquo;</button>
+            <button id="hariini" class="ghost">Hari ini</button>
+          </div>
+          <div class="bar-right">
+            <div class="stats" id="stats"></div>
+            <button id="add-booking-jadwal" class="btn">
+              Booking lapangan
+            </button>
+          </div>
+        </div>
+        <div class="board" id="board"></div>
+        <p class="hint" id="hint"></p>
+      </section>
+
+      <!-- Tab Booking (admin) -->
+      <section id="tab-booking" class="tab" hidden>
+        <div class="bar">
+          <div class="filter">
+            <input type="date" id="f-tanggal" />
+            <select id="f-status">
+              <option value="">Semua status</option>
+              <option value="pending">Menunggu</option>
+              <option value="dikonfirmasi">Dikonfirmasi</option>
+              <option value="selesai">Selesai</option>
+              <option value="batal">Batal</option>
+            </select>
+            <button id="f-reset" class="ghost">Reset</button>
+          </div>
+          <button id="add-booking" class="btn">+ Booking baru</button>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pemesan</th>
+                <th>No. HP</th>
+                <th>Lapangan</th>
+                <th>Tanggal</th>
+                <th>Jam</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tb-booking"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab Lapangan (admin) -->
+      <section id="tab-lapangan" class="tab" hidden>
+        <div class="bar">
+          <h2>Data Lapangan</h2>
+          <button id="add-lap" class="btn">+ Lapangan baru</button>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Jenis</th>
+                <th>Harga / jam</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tb-lap"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Dialog booking -->
+    <dialog id="dlg-booking">
+      <form id="form-booking" method="dialog">
+        <h3 id="b-title">Booking baru</h3>
+        <input type="hidden" name="bid" />
+        <label
+          >Nama pemesan<input
+            type="text"
+            name="nama_pemesan"
+            maxlength="100"
+            required
+        /></label>
+        <label
+          >No. HP / WhatsApp<input
+            type="tel"
+            name="no_hp"
+            placeholder="08xxxxxxxxxx"
+            required
+        /></label>
+        <label
+          >Lapangan<select name="lapangan_id" id="b-lap" required></select
+        ></label>
+        <label>Tanggal<input type="date" name="tanggal" required /></label>
+        <div class="two">
+          <label
+            >Mulai<input type="time" name="jam_mulai" step="1800" required
+          /></label>
+          <label
+            >Selesai<input type="time" name="jam_selesai" step="1800" required
+          /></label>
+        </div>
+        <label id="b-status-wrap" hidden
+          >Status
+          <select name="status">
+            <option value="pending">Menunggu</option>
+            <option value="dikonfirmasi">Dikonfirmasi</option>
+            <option value="selesai">Selesai</option>
+            <option value="batal">Batal</option>
+          </select>
+        </label>
+        <p class="total">Estimasi total <strong id="b-total">-</strong></p>
+        <p class="note" id="b-hint">
+          Booking berstatus menunggu sampai dikonfirmasi admin. Admin akan
+          menghubungi lewat nomor di atas.
+        </p>
+        <p class="err" id="err-b"></p>
+        <div class="actions">
+          <button type="button" class="ghost" data-close>Batal</button>
+          <button type="submit" class="btn">Simpan</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Dialog lapangan -->
+    <dialog id="dlg-lap">
+      <form id="form-lap" method="dialog">
+        <h3 id="l-title">Lapangan baru</h3>
+        <input type="hidden" name="lid" />
+        <label>Nama<input type="text" name="nama" required /></label>
+        <label
+          >Jenis
+          <select name="jenis">
+            <option>Futsal</option>
+            <option>Badminton</option>
+            <option>Basket</option>
+            <option>Voli</option>
+          </select>
+        </label>
+        <label
+          >Harga per jam (Rp)<input
+            type="number"
+            name="harga_per_jam"
+            min="1000"
+            step="1000"
+            required
+        /></label>
+        <label
+          >Status
+          <select name="status">
+            <option value="aktif">Aktif</option>
+            <option value="perbaikan">Perbaikan</option>
+          </select>
+        </label>
+        <p class="err" id="err-l"></p>
+        <div class="actions">
+          <button type="button" class="ghost" data-close>Batal</button>
+          <button type="submit" class="btn">Simpan</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Dialog login admin -->
+    <dialog id="dlg-auth">
+      <form id="form-auth" method="dialog">
+        <h3>Masuk Admin</h3>
+        <label
+          >Username<input
+            type="text"
+            name="username"
+            autocomplete="username"
+            required
+        /></label>
+        <label
+          >Password<input
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            required
+        /></label>
+        <p class="err" id="err-a"></p>
+        <div class="actions">
+          <button type="button" class="ghost" data-close>Batal</button>
+          <button type="submit" class="btn">Masuk</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" role="status"></div>
+    <script src="assets/app.js"></script>
+  </body>
+</html>
